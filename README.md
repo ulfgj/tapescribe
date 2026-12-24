@@ -6,7 +6,7 @@ A retro cassette-deck web interface for VLC's built-in Lua HTTP server, built fo
 
 ## Features
 
-- Big, touch-friendly cassette deck controls: **REW 5s**, **PLAY/PAUSE**, **FF 5s**, **STOP**, and **MARK / CUE**
+- Big, touch-friendly cassette deck controls: **REW 3s**, **PLAY/PAUSE**, **FF 3s**, **STOP**, and **MARK / CUE**
 - Playback speed toggles: **0.75x** and **1.0x**
 - Animated reels, tape counter, and progress bar
 - Manual deck zoom (`−` / `%` reset / `+`, saved in `localStorage`) and compact landscape layout for phones

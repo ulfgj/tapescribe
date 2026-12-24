@@ -274,9 +274,9 @@
     </div>
 
     <div class="keys">
-      <button class="key" data-cmd="seek&val=-5s"><span class="glyph">&#9664;&#9664;</span>REW 5s</button>
+      <button class="key" id="rewBtn"><span class="glyph">&#9664;&#9664;</span>REW 3s</button>
       <button class="key play" id="playBtn" data-cmd="pl_pause"><span class="glyph">&#9654;/&#10074;&#10074;</span>PLAY</button>
-      <button class="key" data-cmd="seek&val=+5s"><span class="glyph">&#9654;&#9654;</span>FF 5s</button>
+      <button class="key" id="ffBtn"><span class="glyph">&#9654;&#9654;</span>FF 3s</button>
       <button class="key stop" data-cmd="pl_stop"><span class="glyph">&#9632;</span>STOP</button>
       <button class="key" id="markBtn"><span class="glyph">&#9679;</span>MARK</button>
     </div>
@@ -300,6 +300,9 @@
     const halfBtn = document.getElementById("halfBtn");
     const fullBtn = document.getElementById("fullBtn");
 
+    const SEEK_STEP_SEC = 3;
+    const rewBtn = document.getElementById("rewBtn");
+    const ffBtn = document.getElementById("ffBtn");
     let currentSec = 0;
     let totalSec = 0;
     let markSec = null;
@@ -389,8 +392,8 @@
     meterWrap.addEventListener("keydown", (e) => {
       if (totalSec <= 0) return;
       let target = null;
-      if (e.key === "ArrowLeft") target = Math.max(0, currentSec - 5);
-      else if (e.key === "ArrowRight") target = Math.min(totalSec, currentSec + 5);
+      if (e.key === "ArrowLeft") target = Math.max(0, currentSec - SEEK_STEP_SEC);
+      else if (e.key === "ArrowRight") target = Math.min(totalSec, currentSec + SEEK_STEP_SEC);
       else if (e.key === "Home") target = 0;
       else if (e.key === "End") target = totalSec;
       if (target !== null) {
@@ -400,6 +403,9 @@
         send(`seek&val=${Math.floor(target)}`);
       }
     });
+
+    rewBtn.addEventListener("click", () => send(`seek&val=-${SEEK_STEP_SEC}s`));
+    ffBtn.addEventListener("click", () => send(`seek&val=%2B${SEEK_STEP_SEC}s`));
 
     document.querySelectorAll("[data-cmd]").forEach((btn) => {
       btn.addEventListener("click", () => send(btn.dataset.cmd));
