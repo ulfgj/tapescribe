@@ -1,0 +1,14 @@
+<?vlc
+local input = vlc.object.input()
+local seek_ms = tonumber(_GET["seek_ms"])
+if input and seek_ms then
+  if seek_ms < 0 then seek_ms = 0 end
+  vlc.var.set(input, "time", math.floor(seek_ms * 1000))
+end
+local time_ms = 0
+if input then
+  local us = tonumber(vlc.var.get(input, "time")) or 0
+  time_ms = math.floor(us / 1000)
+end
+print('{"ok":true,"time_ms":' .. tostring(time_ms) .. '}')
+?>

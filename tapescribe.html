@@ -208,15 +208,14 @@
       box-shadow: 0 2px 0 #4d463e;
     }
     .speed-row {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
     }
     .speed-pill {
-      min-width: 86px;
+      min-width: 0;
       height: 40px;
-      padding: 0 14px;
+      padding: 0 6px;
       border: 2px solid #595046;
       border-radius: 999px;
       background: #2f2a25;
@@ -280,7 +279,7 @@
       .key.stop { box-shadow: 0 5px 0 #5f1f18, 0 8px 12px rgba(0, 0, 0, 0.45); }
       .key.cue { box-shadow: 0 5px 0 #141210, 0 8px 12px rgba(0, 0, 0, 0.45); }
       .key:active, .key.latched { transform: translateY(4px); box-shadow: 0 1px 0 #4d463e; }
-      .speed-pill { min-width: 72px; height: 32px; font-size: 11px; }
+      .speed-pill { height: 32px; font-size: 11px; padding: 0 4px; }
       .scrub-row { padding: 0 12px; }
       .meter { padding: 8px 0; }
       .meter-track { height: 8px; }
@@ -460,8 +459,10 @@
         </div>
 
         <div class="speed-row">
-          <button class="speed-pill" id="halfBtn">0.75x</button>
-          <button class="speed-pill" id="fullBtn">1.0x</button>
+          <button class="speed-pill" data-rate="0.5">0.5x</button>
+          <button class="speed-pill" data-rate="0.75">0.75x</button>
+          <button class="speed-pill" data-rate="1">1.0x</button>
+          <button class="speed-pill" data-rate="2">2.0x</button>
         </div>
       </div>
     </div>
@@ -496,8 +497,7 @@
     const spoolRight = document.getElementById("spoolRight");
     const playBtn = document.getElementById("playBtn");
     const cueBtn = document.getElementById("cueBtn");
-    const halfBtn = document.getElementById("halfBtn");
-    const fullBtn = document.getElementById("fullBtn");
+    const speedBtns = document.querySelectorAll("[data-rate]");
 
     const SEEK_STEP_SEC = 3;
     const HOLD_DELAY_MS = 280;
@@ -507,6 +507,7 @@
     const ffBtn = document.getElementById("ffBtn");
     let currentSec = 0;
     let totalSec = 0;
+    let exactSec = 0;
     let markSec = null;
     let isScrubbing = false;
     let scrubPct = 0;
@@ -522,6 +523,15 @@
       const m = String(Math.floor(s / 60)).padStart(2, "0");
       const r = String(s % 60).padStart(2, "0");
       return `${m}:${r}`;
+    }
+
+    function fmtTenths(sec) {
+      const tenths = Math.max(0, Math.round((sec || 0) * 10));
+      const totalWhole = Math.floor(tenths / 10);
+      const d = tenths % 10;
+      const m = String(Math.floor(totalWhole / 60)).padStart(2, "0");
+      const r = String(totalWhole % 60).padStart(2, "0");
+      return `${m}:${r}.${d}`;
     }
 
     function updateMeterUI(pct, sec) {
@@ -552,6 +562,8 @@
         currentSec = Number(data.time || 0);
       }
       totalSec = Number(data.length || 0);
+      const pos = Number(data.position);
+      exactSec = (totalSec > 0 && Number.isFinite(pos)) ? pos * totalSec : currentSec;
       const playing = data.state === "playing";
       deck.classList.toggle("playing", playing);
       playBtn.classList.toggle("latched", playing);
@@ -564,8 +576,9 @@
       const rawTitle = (meta && (meta.title || meta.filename)) || "Ready";
       titleEl.textContent = rawTitle.length > 32 ? `${rawTitle.slice(0, 31)}…` : rawTitle;
       const rate = Number(data.rate || 1);
-      halfBtn.classList.toggle("active", Math.abs(rate - 0.75) < 0.05);
-      fullBtn.classList.toggle("active", Math.abs(rate - 1) < 0.05);
+      speedBtns.forEach((btn) => {
+        btn.classList.toggle("active", Math.abs(rate - Number(btn.dataset.rate)) < 0.05);
+      });
     }
 
     meterWrap.addEventListener("pointerdown", (e) => {
@@ -697,18 +710,39 @@
       btn.addEventListener("click", () => send(btn.dataset.cmd));
     });
 
-    document.getElementById("markBtn").addEventListener("click", () => {
-      markSec = currentSec;
-      cueBtn.innerHTML = `<span class="glyph">&#8617;</span>CUE<br>${fmt(markSec)}`;
+    document.getElementById("markBtn").addEventListener("click", async () => {
+      let captured = Math.round(exactSec * 10) / 10;
+      try {
+        const res = await fetch("requests/tapescribe.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data.time_ms === "number") {
+            captured = Math.round(data.time_ms / 100) / 10;
+          }
+        }
+      } catch (_) {}
+      markSec = captured;
+      cueBtn.innerHTML = `<span class="glyph">&#8617;</span>CUE<br>${fmtTenths(markSec)}`;
       cueBtn.classList.add("active");
     });
 
-    cueBtn.addEventListener("click", () => {
-      if (markSec !== null) send(`seek&val=${Math.floor(markSec)}`);
+    cueBtn.addEventListener("click", async () => {
+      if (markSec === null) return;
+      try {
+        const res = await fetch(`requests/tapescribe.json?seek_ms=${Math.round(markSec * 1000)}`, { cache: "no-store" });
+        if (res.ok) {
+          currentSec = markSec;
+          const pct = totalSec > 0 ? (markSec / totalSec) * 100 : 0;
+          updateMeterUI(pct, markSec);
+          return;
+        }
+      } catch (_) {}
+      send(`seek&val=${Math.floor(markSec)}`);
     });
 
-    halfBtn.addEventListener("click", () => send("rate&val=0.75"));
-    fullBtn.addEventListener("click", () => send("rate&val=1"));
+    speedBtns.forEach((btn) => {
+      btn.addEventListener("click", () => send(`rate&val=${btn.dataset.rate}`));
+    });
 
     const zoomOutBtn = document.getElementById("zoomOutBtn");
     const zoomResetBtn = document.getElementById("zoomResetBtn");
