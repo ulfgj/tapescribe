@@ -33,56 +33,80 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 14px;
-      font-size: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #d6cbb8;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-name {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #f3ede2;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #b7aa97;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .counter {
       background: #0d0c0b;
       border: 2px solid #595046;
       border-radius: 6px;
-      padding: 6px 12px;
+      padding: 5px 12px;
       font-size: 20px;
       font-weight: 700;
       letter-spacing: 0.14em;
+      font-variant-numeric: tabular-nums;
       color: #ffb347;
     }
-    .window {
-      background: #141210;
-      border: 4px solid #4c453d;
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 16px;
-    }
-    .title {
-      text-align: center;
-      font-size: 16px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: #efe6d5;
+    .deck-main {
+      display: grid;
+      grid-template-columns: minmax(270px, 1.08fr) 1fr;
+      gap: 14px;
+      align-items: stretch;
       margin-bottom: 14px;
     }
-    .reels {
+    .cassette-well, .controls-panel {
+      background: #201c19;
+      border: 2px solid #49423a;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
       display: flex;
-      justify-content: space-around;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 14px;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .cassette-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
     }
     .reel {
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      border: 6px solid #cfc4b0;
-      background: radial-gradient(circle, #141210 24%, #cfc4b0 25% 34%, transparent 35%),
-                  conic-gradient(#cfc4b0 0 20deg, transparent 20deg 120deg,
-                                 #cfc4b0 120deg 140deg, transparent 140deg 240deg,
-                                 #cfc4b0 240deg 260deg, transparent 260deg 360deg);
+      transform-origin: 0 0;
     }
     .playing .reel { animation: spin 2.2s linear infinite; }
+    .deck.shuttle-ff .reel { animation: spin 0.28s linear infinite; }
+    .deck.shuttle-rew .reel { animation: spin 0.28s linear infinite reverse; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .scrub-row {
+      background: #1b1714;
+      border: 2px solid #49423a;
+      border-radius: 10px;
+      padding: 2px 16px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
     .meter {
       position: relative;
       padding: 12px 0;
@@ -91,8 +115,9 @@
     }
     .meter-track {
       position: relative;
-      height: 12px;
-      background: #292420;
+      height: 10px;
+      background: #101012;
+      border: 1px solid #3a3530;
       border-radius: 999px;
     }
     .meter-fill {
@@ -128,63 +153,84 @@
     }
     .keys {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 14px;
     }
     .key {
-      min-height: 112px;
+      min-height: 92px;
+      padding: 8px 4px;
       border: 2px solid #161310;
-      border-radius: 10px 10px 14px 14px;
+      border-radius: 10px 10px 12px 12px;
       background: linear-gradient(180deg, #e6dfd2 0%, #c6bca9 100%);
       color: #1f1b18;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      box-shadow: 0 9px 0 #7b7265, 0 12px 18px rgba(0, 0, 0, 0.45);
+      gap: 6px;
+      text-align: center;
+      line-height: 1.15;
+      box-shadow: 0 7px 0 #7b7265, 0 10px 14px rgba(0, 0, 0, 0.45);
       touch-action: manipulation;
       cursor: pointer;
     }
-    .key .glyph { font-size: 28px; line-height: 1; }
+    .key .glyph { font-size: 24px; line-height: 1; }
     .key.play {
       background: linear-gradient(180deg, #f3a451 0%, #d47122 100%);
       color: #1b120a;
-      box-shadow: 0 9px 0 #7a3d0d, 0 12px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 7px 0 #7a3d0d, 0 10px 14px rgba(0, 0, 0, 0.45);
     }
     .key.stop {
       background: linear-gradient(180deg, #d96b5c 0%, #a83e31 100%);
       color: #fff6f3;
-      box-shadow: 0 9px 0 #5f1f18, 0 12px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 7px 0 #5f1f18, 0 10px 14px rgba(0, 0, 0, 0.45);
+    }
+    .key.cue {
+      background: linear-gradient(180deg, #3c3732 0%, #26221e 100%);
+      color: #efe6d5;
+      box-shadow: 0 7px 0 #141210, 0 10px 14px rgba(0, 0, 0, 0.45);
+    }
+    .key.cue.active {
+      border-color: #ffb347;
+      color: #ffb347;
+    }
+    .key.shuttling {
+      border-color: #ffb347;
+      color: #7a3d0d;
+      background: linear-gradient(180deg, #ffd38c 0%, #f3a451 100%);
     }
     .key:active, .key.latched {
-      transform: translateY(7px);
+      transform: translateY(5px);
       box-shadow: 0 2px 0 #4d463e;
     }
-    .sub-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .speed-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
       gap: 10px;
     }
-    .sub-btn {
-      min-height: 54px;
+    .speed-pill {
+      min-width: 86px;
+      height: 40px;
+      padding: 0 14px;
       border: 2px solid #595046;
-      border-radius: 8px;
+      border-radius: 999px;
       background: #2f2a25;
       color: #efe6d5;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       touch-action: manipulation;
       cursor: pointer;
     }
-    .sub-btn.active {
+    .speed-pill.active {
       border-color: #ffb347;
       color: #ffb347;
+      box-shadow: 0 0 10px rgba(255, 179, 71, 0.28);
     }
     .top-right {
       display: flex;
@@ -214,32 +260,40 @@
       border-color: #ffb347;
       color: #ffb347;
     }
+    @media (max-width: 640px) and (orientation: portrait) {
+      .deck-main { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+    }
     @media (max-height: 500px) and (orientation: landscape) {
       body { padding: 8px; }
       .deck { padding: 10px 14px; border-radius: 12px; }
-      .top-bar { margin-bottom: 8px; font-size: 12px; }
+      .top-bar { margin-bottom: 8px; padding-bottom: 6px; font-size: 11px; }
+      .brand-name { font-size: 14px; }
+      .brand-sub { font-size: 10px; }
       .counter { padding: 3px 8px; font-size: 16px; }
-      .window { padding: 8px 12px; margin-bottom: 8px; }
-      .title { font-size: 13px; margin-bottom: 6px; }
-      .reels { margin-bottom: 6px; }
-      .reel { width: 46px; height: 46px; border-width: 4px; }
-      .meter { padding: 8px 0; }
-      .meter-track { height: 10px; }
+      .deck-main { gap: 10px; margin-bottom: 8px; grid-template-columns: minmax(220px, 1.05fr) 1fr; }
+      .cassette-well, .controls-panel { padding: 8px; border-radius: 10px; }
       .keys { gap: 8px; margin-bottom: 8px; }
-      .key { min-height: 68px; gap: 4px; font-size: 12px; box-shadow: 0 5px 0 #7b7265, 0 8px 12px rgba(0, 0, 0, 0.45); }
-      .key .glyph { font-size: 20px; }
+      .key { min-height: 62px; gap: 3px; font-size: 11px; box-shadow: 0 5px 0 #7b7265, 0 8px 12px rgba(0, 0, 0, 0.45); }
+      .key .glyph { font-size: 18px; }
       .key.play { box-shadow: 0 5px 0 #7a3d0d, 0 8px 12px rgba(0, 0, 0, 0.45); }
       .key.stop { box-shadow: 0 5px 0 #5f1f18, 0 8px 12px rgba(0, 0, 0, 0.45); }
+      .key.cue { box-shadow: 0 5px 0 #141210, 0 8px 12px rgba(0, 0, 0, 0.45); }
       .key:active, .key.latched { transform: translateY(4px); box-shadow: 0 1px 0 #4d463e; }
-      .sub-row { gap: 8px; }
-      .sub-btn { min-height: 40px; font-size: 12px; }
+      .speed-pill { min-width: 72px; height: 32px; font-size: 11px; }
+      .scrub-row { padding: 0 12px; }
+      .meter { padding: 8px 0; }
+      .meter-track { height: 8px; }
     }
   </style>
 </head>
 <body>
   <main class="deck" id="deck">
     <div class="top-bar">
-      <span>Stereo Cassette Deck</span>
+      <div class="brand">
+        <span class="brand-name">TAPESCRIBE</span>
+        <span class="brand-sub">Stereo Cassette Deck</span>
+      </div>
       <div class="top-right">
         <div class="zoom-controls" aria-label="Deck zoom">
           <button class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">&minus;</button>
@@ -250,12 +304,169 @@
       </div>
     </div>
 
-    <div class="window">
-      <div class="title" id="title">No tape loaded</div>
-      <div class="reels">
-        <div class="reel"></div>
-        <div class="reel"></div>
+    <div class="deck-main">
+      <div class="cassette-well">
+        <svg class="cassette-svg" viewBox="0 0 400 250" role="img" aria-label="TapeScribe-90 cassette">
+          <defs>
+            <linearGradient id="shellGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2e2d2b"/>
+              <stop offset="100%" stop-color="#1b1a18"/>
+            </linearGradient>
+            <linearGradient id="labelGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f3ecda"/>
+              <stop offset="100%" stop-color="#e9e0c7"/>
+            </linearGradient>
+            <linearGradient id="bridgeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2a2926"/>
+              <stop offset="100%" stop-color="#181715"/>
+            </linearGradient>
+            <linearGradient id="apronGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2c2b29"/>
+              <stop offset="100%" stop-color="#191816"/>
+            </linearGradient>
+            <linearGradient id="winBack" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8b806d"/>
+              <stop offset="50%" stop-color="#afa48f"/>
+              <stop offset="100%" stop-color="#837866"/>
+            </linearGradient>
+            <radialGradient id="tapePack" cx="50%" cy="50%" r="50%">
+              <stop offset="50%" stop-color="#3c281b"/>
+              <stop offset="82%" stop-color="#563c2a"/>
+              <stop offset="100%" stop-color="#362216"/>
+            </radialGradient>
+            <radialGradient id="screwGrad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#4e4c48"/>
+              <stop offset="100%" stop-color="#1a1917"/>
+            </radialGradient>
+            <pattern id="apronLines" width="4" height="4" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="2" x2="4" y2="2" stroke="#141311" stroke-width="0.9" opacity="0.55"/>
+            </pattern>
+            <clipPath id="winClip">
+              <rect x="155" y="92" width="90" height="44" rx="3"/>
+            </clipPath>
+            <clipPath id="titleClip">
+              <rect x="86" y="29" width="272" height="24"/>
+            </clipPath>
+            <g id="screwSym">
+              <circle r="7.5" fill="url(#screwGrad)" stroke="#0f0e0d" stroke-width="1.2"/>
+              <line x1="-4" y1="0" x2="4" y2="0" stroke="#0c0b0a" stroke-width="1.8" stroke-linecap="round"/>
+              <line x1="0" y1="-4" x2="0" y2="4" stroke="#0c0b0a" stroke-width="1.8" stroke-linecap="round"/>
+            </g>
+            <g id="reelSym">
+              <circle r="19" fill="#232220" stroke="#0f0e0d" stroke-width="1.5"/>
+              <circle r="15.5" fill="none" stroke="#e9e1ce" stroke-width="3.2"/>
+              <g fill="#e9e1ce">
+                <rect x="-1.9" y="-15.5" width="3.8" height="4.8" rx="0.6"/>
+                <rect x="-1.9" y="-15.5" width="3.8" height="4.8" rx="0.6" transform="rotate(60)"/>
+                <rect x="-1.9" y="-15.5" width="3.8" height="4.8" rx="0.6" transform="rotate(120)"/>
+                <rect x="-1.9" y="-15.5" width="3.8" height="4.8" rx="0.6" transform="rotate(180)"/>
+                <rect x="-1.9" y="-15.5" width="3.8" height="4.8" rx="0.6" transform="rotate(240)"/>
+                <rect x="-1.9" y="-15.5" width="3.8" height="4.8" rx="0.6" transform="rotate(300)"/>
+              </g>
+              <circle r="10.2" fill="#171614"/>
+            </g>
+          </defs>
+
+          <!-- Outer matte-black cassette shell -->
+          <rect x="4" y="4" width="392" height="242" rx="14" fill="url(#shellGrad)" stroke="#11100f" stroke-width="2.5"/>
+          <rect x="7" y="7" width="386" height="236" rx="12" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="1.2"/>
+          <!-- Side recessed seam rails -->
+          <line x1="16" y1="32" x2="16" y2="218" stroke="#141311" stroke-width="1.6"/>
+          <line x1="384" y1="32" x2="384" y2="218" stroke="#141311" stroke-width="1.6"/>
+
+          <!-- 4 corner Phillips screws -->
+          <use href="#screwSym" x="19" y="19"/>
+          <use href="#screwSym" x="381" y="19"/>
+          <use href="#screwSym" x="19" y="231"/>
+          <use href="#screwSym" x="381" y="231"/>
+
+          <!-- Cream label with chamfered top corners -->
+          <path d="M 42 22 L 358 22 L 376 40 L 376 170 Q 376 177 369 177 L 31 177 Q 24 177 24 170 L 24 40 Z"
+                fill="url(#labelGrad)" stroke="#161513" stroke-width="1.8"/>
+
+          <!-- Tricolor retro stripes -->
+          <rect x="25" y="88" width="350" height="19" fill="#e2ab45"/>
+          <rect x="25" y="107" width="350" height="19" fill="#cf7033"/>
+          <rect x="25" y="126" width="350" height="19" fill="#a8352d"/>
+
+          <!-- [A] badge -->
+          <rect x="40" y="34" width="30" height="29" rx="5" fill="#2b2926"/>
+          <text x="55" y="55" text-anchor="middle" fill="#f2ebd9" font-family="ui-sans-serif, system-ui, sans-serif" font-size="19" font-weight="800">A</text>
+
+          <!-- Delicate ruled label lines + track title -->
+          <line x1="84" y1="51" x2="358" y2="51" stroke="#998f7d" stroke-width="1.2"/>
+          <line x1="84" y1="67" x2="358" y2="67" stroke="#998f7d" stroke-width="1.2"/>
+          <text id="title" x="86" y="46" clip-path="url(#titleClip)" fill="#25231f" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13.5" font-weight="700">No tape loaded</text>
+
+          <!-- Central dark pill tape bridge -->
+          <rect x="86" y="79" width="228" height="70" rx="35" fill="url(#bridgeGrad)" stroke="#0f0e0d" stroke-width="2"/>
+          <rect x="88" y="81" width="224" height="66" rx="33" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+
+          <!-- Central smoky tape window -->
+          <rect x="154" y="91" width="92" height="46" rx="4" fill="url(#winBack)" stroke="#11100f" stroke-width="1.8"/>
+          <g clip-path="url(#winClip)">
+            <circle id="spoolLeft" cx="122" cy="114" r="68" fill="url(#tapePack)"/>
+            <circle id="spoolRight" cx="278" cy="114" r="46" fill="url(#tapePack)"/>
+            <!-- Center gauge tick marks -->
+            <g stroke="#e9e1ce" stroke-linecap="round" opacity="0.72">
+              <line x1="176" y1="109" x2="176" y2="119" stroke-width="1.3"/>
+              <line x1="184" y1="109" x2="184" y2="119" stroke-width="1.3"/>
+              <line x1="192" y1="109" x2="192" y2="119" stroke-width="1.3"/>
+              <line x1="200" y1="105" x2="200" y2="123" stroke-width="1.6"/>
+              <line x1="208" y1="109" x2="208" y2="119" stroke-width="1.3"/>
+              <line x1="216" y1="109" x2="216" y2="119" stroke-width="1.3"/>
+              <line x1="224" y1="109" x2="224" y2="119" stroke-width="1.3"/>
+            </g>
+            <!-- Subtle glass shadow -->
+            <rect x="155" y="92" width="90" height="44" rx="3" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="3"/>
+          </g>
+
+          <!-- Spinning 6-tooth spindle reels -->
+          <g transform="translate(122 114)">
+            <circle r="24.5" fill="#181715" stroke="#0d0c0b" stroke-width="1.5"/>
+            <g class="reel"><use href="#reelSym"/></g>
+          </g>
+          <g transform="translate(278 114)">
+            <circle r="24.5" fill="#181715" stroke="#0d0c0b" stroke-width="1.5"/>
+            <g class="reel"><use href="#reelSym"/></g>
+          </g>
+
+          <!-- Bottom-right TAPESCRIBE-90 badge -->
+          <text x="358" y="167" text-anchor="end" fill="#1f1e1b" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="900" letter-spacing="0.4">TAPESCRIBE-90</text>
+
+          <!-- Bottom trapezoidal apron -->
+          <path d="M 62 246 L 80 190 Q 82 184 90 184 L 310 184 Q 318 184 320 190 L 338 246 Z"
+                fill="url(#apronGrad)" stroke="#11100f" stroke-width="2"/>
+          <path d="M 68 244 L 83 194 Q 85 189 92 189 L 308 189 Q 315 189 317 194 L 332 244 Z"
+                fill="url(#apronLines)"/>
+          <path d="M 80 190 Q 82 184 90 184 L 310 184 Q 318 184 320 190" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+          <use href="#screwSym" transform="translate(200 203) scale(0.9)"/>
+          <!-- Bottom guide & capstan holes -->
+          <circle cx="116" cy="230" r="6.8" fill="#0d0c0b" stroke="#33322f" stroke-width="1"/>
+          <rect x="154" y="222" width="14" height="14" rx="3" fill="#0d0c0b" stroke="#33322f" stroke-width="1"/>
+          <rect x="232" y="222" width="14" height="14" rx="3" fill="#0d0c0b" stroke="#33322f" stroke-width="1"/>
+          <circle cx="284" cy="230" r="6.8" fill="#0d0c0b" stroke="#33322f" stroke-width="1"/>
+        </svg>
       </div>
+
+      <div class="controls-panel">
+        <div class="keys">
+          <button class="key" id="rewBtn" title="Tap: -3s · Hold: 8x rewind"><span class="glyph">&#9664;&#9664;</span>REW 3s</button>
+          <button class="key play" id="playBtn" data-cmd="pl_pause"><span class="glyph">&#9654;/&#10074;&#10074;</span>PLAY</button>
+          <button class="key" id="ffBtn" title="Tap: +3s · Hold: 8x forward"><span class="glyph">&#9654;&#9654;</span>FF 3s</button>
+          <button class="key stop" data-cmd="pl_stop"><span class="glyph">&#9632;</span>STOP</button>
+          <button class="key" id="markBtn"><span class="glyph">&#9679;</span>MARK</button>
+          <button class="key cue" id="cueBtn"><span class="glyph">&#8617;</span>CUE TO<br>MARK</button>
+        </div>
+
+        <div class="speed-row">
+          <button class="speed-pill" id="halfBtn">0.75x</button>
+          <button class="speed-pill" id="fullBtn">1.0x</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scrub-row">
       <div
         class="meter disabled"
         id="meterWrap"
@@ -272,20 +483,6 @@
         </div>
       </div>
     </div>
-
-    <div class="keys">
-      <button class="key" id="rewBtn"><span class="glyph">&#9664;&#9664;</span>REW 3s</button>
-      <button class="key play" id="playBtn" data-cmd="pl_pause"><span class="glyph">&#9654;/&#10074;&#10074;</span>PLAY</button>
-      <button class="key" id="ffBtn"><span class="glyph">&#9654;&#9654;</span>FF 3s</button>
-      <button class="key stop" data-cmd="pl_stop"><span class="glyph">&#9632;</span>STOP</button>
-      <button class="key" id="markBtn"><span class="glyph">&#9679;</span>MARK</button>
-    </div>
-
-    <div class="sub-row">
-      <button class="sub-btn" id="cueBtn">CUE TO MARK</button>
-      <button class="sub-btn" id="halfBtn">SPEED 0.75x</button>
-      <button class="sub-btn" id="fullBtn">SPEED 1.0x</button>
-    </div>
   </main>
 
   <script>
@@ -295,12 +492,17 @@
     const meterWrap = document.getElementById("meterWrap");
     const meterTrack = document.getElementById("meterTrack");
     const meterEl = document.getElementById("meter");
+    const spoolLeft = document.getElementById("spoolLeft");
+    const spoolRight = document.getElementById("spoolRight");
     const playBtn = document.getElementById("playBtn");
     const cueBtn = document.getElementById("cueBtn");
     const halfBtn = document.getElementById("halfBtn");
     const fullBtn = document.getElementById("fullBtn");
 
     const SEEK_STEP_SEC = 3;
+    const HOLD_DELAY_MS = 280;
+    const SHUTTLE_RATE = 8;
+    const SHUTTLE_TICK_MS = 250;
     const rewBtn = document.getElementById("rewBtn");
     const ffBtn = document.getElementById("ffBtn");
     let currentSec = 0;
@@ -308,6 +510,12 @@
     let markSec = null;
     let isScrubbing = false;
     let scrubPct = 0;
+    let shuttleDir = 0;
+    let shuttleSec = 0;
+    let holdTimer = null;
+    let shuttleTimer = null;
+    let activeShuttleBtn = null;
+    let suppressNextClick = false;
 
     function fmt(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
@@ -318,7 +526,10 @@
 
     function updateMeterUI(pct, sec) {
       const clamped = Math.min(100, Math.max(0, pct));
+      const p = clamped / 100;
       meterEl.style.width = `${clamped}%`;
+      spoolLeft.setAttribute("r", (74 - p * 32).toFixed(1));
+      spoolRight.setAttribute("r", (42 + p * 32).toFixed(1));
       counter.textContent = fmt(sec);
       meterWrap.setAttribute("aria-valuemax", String(Math.floor(totalSec)));
       meterWrap.setAttribute("aria-valuenow", String(Math.floor(sec)));
@@ -337,18 +548,21 @@
     }
 
     function render(data) {
-      currentSec = Number(data.time || 0);
+      if (shuttleDir === 0) {
+        currentSec = Number(data.time || 0);
+      }
       totalSec = Number(data.length || 0);
       const playing = data.state === "playing";
       deck.classList.toggle("playing", playing);
       playBtn.classList.toggle("latched", playing);
       meterWrap.classList.toggle("disabled", totalSec <= 0);
-      if (!isScrubbing) {
+      if (!isScrubbing && shuttleDir === 0) {
         const pct = totalSec > 0 ? (currentSec / totalSec) * 100 : 0;
         updateMeterUI(pct, currentSec);
       }
       const meta = data.information && data.information.category && data.information.category.meta;
-      titleEl.textContent = (meta && (meta.title || meta.filename)) || "Ready";
+      const rawTitle = (meta && (meta.title || meta.filename)) || "Ready";
+      titleEl.textContent = rawTitle.length > 32 ? `${rawTitle.slice(0, 31)}…` : rawTitle;
       const rate = Number(data.rate || 1);
       halfBtn.classList.toggle("active", Math.abs(rate - 0.75) < 0.05);
       fullBtn.classList.toggle("active", Math.abs(rate - 1) < 0.05);
@@ -404,8 +618,80 @@
       }
     });
 
-    rewBtn.addEventListener("click", () => send(`seek&val=-${SEEK_STEP_SEC}s`));
-    ffBtn.addEventListener("click", () => send(`seek&val=%2B${SEEK_STEP_SEC}s`));
+    function shuttleTick() {
+      const step = SHUTTLE_RATE * (SHUTTLE_TICK_MS / 1000);
+      shuttleSec += shuttleDir * step;
+      if (shuttleSec < 0) shuttleSec = 0;
+      if (totalSec > 0 && shuttleSec > totalSec) shuttleSec = totalSec;
+      currentSec = shuttleSec;
+      const pct = totalSec > 0 ? (shuttleSec / totalSec) * 100 : 0;
+      updateMeterUI(pct, shuttleSec);
+      send(`seek&val=${Math.floor(shuttleSec)}`).catch(() => {});
+    }
+
+    function stopShuttle() {
+      if (holdTimer !== null) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+      if (shuttleTimer !== null) {
+        clearInterval(shuttleTimer);
+        shuttleTimer = null;
+      }
+      if (activeShuttleBtn) {
+        activeShuttleBtn.classList.remove("latched", "shuttling");
+        activeShuttleBtn = null;
+      }
+      deck.classList.remove("shuttle-ff", "shuttle-rew");
+      shuttleDir = 0;
+    }
+
+    function bindShuttleButton(btn, dir) {
+      btn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button && e.button !== 0) return;
+        stopShuttle();
+        suppressNextClick = false;
+        activeShuttleBtn = btn;
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        holdTimer = setTimeout(() => {
+          holdTimer = null;
+          shuttleDir = dir;
+          shuttleSec = currentSec;
+          suppressNextClick = true;
+          btn.classList.add("latched", "shuttling");
+          deck.classList.add(dir < 0 ? "shuttle-rew" : "shuttle-ff");
+          shuttleTick();
+          shuttleTimer = setInterval(shuttleTick, SHUTTLE_TICK_MS);
+        }, HOLD_DELAY_MS);
+      });
+
+      const endPointer = (e) => {
+        try {
+          if (btn.hasPointerCapture(e.pointerId)) btn.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        stopShuttle();
+      };
+
+      btn.addEventListener("pointerup", endPointer);
+      btn.addEventListener("pointercancel", endPointer);
+
+      btn.addEventListener("click", () => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        send(dir < 0 ? `seek&val=-${SEEK_STEP_SEC}s` : `seek&val=%2B${SEEK_STEP_SEC}s`);
+      });
+    }
+
+    bindShuttleButton(rewBtn, -1);
+    bindShuttleButton(ffBtn, 1);
+    window.addEventListener("blur", stopShuttle);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopShuttle();
+    });
 
     document.querySelectorAll("[data-cmd]").forEach((btn) => {
       btn.addEventListener("click", () => send(btn.dataset.cmd));
@@ -413,7 +699,7 @@
 
     document.getElementById("markBtn").addEventListener("click", () => {
       markSec = currentSec;
-      cueBtn.textContent = `CUE ${fmt(markSec)}`;
+      cueBtn.innerHTML = `<span class="glyph">&#8617;</span>CUE<br>${fmt(markSec)}`;
       cueBtn.classList.add("active");
     });
 
