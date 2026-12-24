@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VLC Cassette Deck</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #1b1917;
+      color: #f3ede2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      user-select: none;
+    }
+    .deck {
+      width: min(920px, 100%);
+      background: linear-gradient(180deg, #3a3530 0%, #26221e 100%);
+      border: 3px solid #5a5248;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+      transform: scale(var(--deck-scale, 1));
+      transform-origin: center center;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #d6cbb8;
+    }
+    .counter {
+      background: #0d0c0b;
+      border: 2px solid #595046;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #ffb347;
+    }
+    .window {
+      background: #141210;
+      border: 4px solid #4c453d;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .title {
+      text-align: center;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #efe6d5;
+      margin-bottom: 14px;
+    }
+    .reels {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .reel {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 6px solid #cfc4b0;
+      background: radial-gradient(circle, #141210 24%, #cfc4b0 25% 34%, transparent 35%),
+                  conic-gradient(#cfc4b0 0 20deg, transparent 20deg 120deg,
+                                 #cfc4b0 120deg 140deg, transparent 140deg 240deg,
+                                 #cfc4b0 240deg 260deg, transparent 260deg 360deg);
+    }
+    .playing .reel { animation: spin 2.2s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .meter {
+      height: 10px;
+      background: #292420;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e07a2f, #ffb347);
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .key {
+      min-height: 112px;
+      border: 2px solid #161310;
+      border-radius: 10px 10px 14px 14px;
+      background: linear-gradient(180deg, #e6dfd2 0%, #c6bca9 100%);
+      color: #1f1b18;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 9px 0 #7b7265, 0 12px 18px rgba(0, 0, 0, 0.45);
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .key .glyph { font-size: 28px; line-height: 1; }
+    .key.play {
+      background: linear-gradient(180deg, #f3a451 0%, #d47122 100%);
+      color: #1b120a;
+      box-shadow: 0 9px 0 #7a3d0d, 0 12px 18px rgba(0, 0, 0, 0.45);
+    }
+    .key.stop {
+      background: linear-gradient(180deg, #d96b5c 0%, #a83e31 100%);
+      color: #fff6f3;
+      box-shadow: 0 9px 0 #5f1f18, 0 12px 18px rgba(0, 0, 0, 0.45);
+    }
+    .key:active, .key.latched {
+      transform: translateY(7px);
+      box-shadow: 0 2px 0 #4d463e;
+    }
+    .sub-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .sub-btn {
+      min-height: 54px;
+      border: 2px solid #595046;
+      border-radius: 8px;
+      background: #2f2a25;
+      color: #efe6d5;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .sub-btn.active {
+      border-color: #ffb347;
+      color: #ffb347;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .zoom-btn {
+      min-width: 30px;
+      height: 30px;
+      padding: 0 6px;
+      border: 1px solid #595046;
+      border-radius: 6px;
+      background: #2f2a25;
+      color: #efe6d5;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+    .zoom-btn:active {
+      border-color: #ffb347;
+      color: #ffb347;
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      body { padding: 8px; }
+      .deck { padding: 10px 14px; border-radius: 12px; }
+      .top-bar { margin-bottom: 8px; font-size: 12px; }
+      .counter { padding: 3px 8px; font-size: 16px; }
+      .window { padding: 8px 12px; margin-bottom: 8px; }
+      .title { font-size: 13px; margin-bottom: 6px; }
+      .reels { margin-bottom: 6px; }
+      .reel { width: 46px; height: 46px; border-width: 4px; }
+      .keys { gap: 8px; margin-bottom: 8px; }
+      .key { min-height: 68px; gap: 4px; font-size: 12px; box-shadow: 0 5px 0 #7b7265, 0 8px 12px rgba(0, 0, 0, 0.45); }
+      .key .glyph { font-size: 20px; }
+      .key.play { box-shadow: 0 5px 0 #7a3d0d, 0 8px 12px rgba(0, 0, 0, 0.45); }
+      .key.stop { box-shadow: 0 5px 0 #5f1f18, 0 8px 12px rgba(0, 0, 0, 0.45); }
+      .key:active, .key.latched { transform: translateY(4px); box-shadow: 0 1px 0 #4d463e; }
+      .sub-row { gap: 8px; }
+      .sub-btn { min-height: 40px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <div class="top-bar">
+      <span>Stereo Cassette Deck</span>
+      <div class="top-right">
+        <div class="zoom-controls" aria-label="Deck zoom">
+          <button class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">&minus;</button>
+          <button class="zoom-btn" id="zoomResetBtn" aria-label="Reset zoom">100%</button>
+          <button class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+        </div>
+        <span class="counter" id="counter">00:00</span>
+      </div>
+    </div>
+
+    <div class="window">
+      <div class="title" id="title">No tape loaded</div>
+      <div class="reels">
+        <div class="reel"></div>
+        <div class="reel"></div>
+      </div>
+      <div class="meter"><div class="meter-fill" id="meter"></div></div>
+    </div>
+
+    <div class="keys">
+      <button class="key" data-cmd="seek&val=-5s"><span class="glyph">&#9664;&#9664;</span>REW 5s</button>
+      <button class="key play" id="playBtn" data-cmd="pl_pause"><span class="glyph">&#9654;/&#10074;&#10074;</span>PLAY</button>
+      <button class="key" data-cmd="seek&val=+5s"><span class="glyph">&#9654;&#9654;</span>FF 5s</button>
+      <button class="key stop" data-cmd="pl_stop"><span class="glyph">&#9632;</span>STOP</button>
+      <button class="key" id="markBtn"><span class="glyph">&#9679;</span>MARK</button>
+    </div>
+
+    <div class="sub-row">
+      <button class="sub-btn" id="cueBtn">CUE TO MARK</button>
+      <button class="sub-btn" id="halfBtn">SPEED 0.75x</button>
+      <button class="sub-btn" id="fullBtn">SPEED 1.0x</button>
+    </div>
+  </main>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const counter = document.getElementById("counter");
+    const titleEl = document.getElementById("title");
+    const meterEl = document.getElementById("meter");
+    const playBtn = document.getElementById("playBtn");
+    const cueBtn = document.getElementById("cueBtn");
+    const halfBtn = document.getElementById("halfBtn");
+    const fullBtn = document.getElementById("fullBtn");
+
+    let currentSec = 0;
+    let markSec = null;
+
+    function fmt(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = String(Math.floor(s / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
+      return `${m}:${r}`;
+    }
+
+    async function send(query) {
+      const res = await fetch(`requests/status.json?command=${query}`, { cache: "no-store" });
+      if (res.ok) render(await res.json());
+    }
+
+    function render(data) {
+      currentSec = Number(data.time || 0);
+      const len = Number(data.length || 0);
+      const playing = data.state === "playing";
+      deck.classList.toggle("playing", playing);
+      playBtn.classList.toggle("latched", playing);
+      counter.textContent = fmt(currentSec);
+      meterEl.style.width = len > 0 ? `${Math.min(100, (currentSec / len) * 100)}%` : "0%";
+      const meta = data.information && data.information.category && data.information.category.meta;
+      titleEl.textContent = (meta && (meta.title || meta.filename)) || "Ready";
+      const rate = Number(data.rate || 1);
+      halfBtn.classList.toggle("active", Math.abs(rate - 0.75) < 0.05);
+      fullBtn.classList.toggle("active", Math.abs(rate - 1) < 0.05);
+    }
+
+    document.querySelectorAll("[data-cmd]").forEach((btn) => {
+      btn.addEventListener("click", () => send(btn.dataset.cmd));
+    });
+
+    document.getElementById("markBtn").addEventListener("click", () => {
+      markSec = currentSec;
+      cueBtn.textContent = `CUE ${fmt(markSec)}`;
+      cueBtn.classList.add("active");
+    });
+
+    cueBtn.addEventListener("click", () => {
+      if (markSec !== null) send(`seek&val=${Math.floor(markSec)}`);
+    });
+
+    halfBtn.addEventListener("click", () => send("rate&val=0.75"));
+    fullBtn.addEventListener("click", () => send("rate&val=1"));
+
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const zoomResetBtn = document.getElementById("zoomResetBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const ZOOM_KEY = "tapescribe.zoom";
+    let deckScale = Math.min(1.5, Math.max(0.5, Number(localStorage.getItem(ZOOM_KEY)) || 1));
+
+    function applyZoom(next) {
+      deckScale = Math.round(Math.min(1.5, Math.max(0.5, next)) * 10) / 10;
+      deck.style.setProperty("--deck-scale", String(deckScale));
+      zoomResetBtn.textContent = `${Math.round(deckScale * 100)}%`;
+      try { localStorage.setItem(ZOOM_KEY, String(deckScale)); } catch (_) {}
+    }
+
+    zoomOutBtn.addEventListener("click", () => applyZoom(deckScale - 0.1));
+    zoomInBtn.addEventListener("click", () => applyZoom(deckScale + 0.1));
+    zoomResetBtn.addEventListener("click", () => applyZoom(1));
+    applyZoom(deckScale);
+
+    setInterval(async () => {
+      try {
+        const res = await fetch("requests/status.json", { cache: "no-store" });
+        if (res.ok) render(await res.json());
+      } catch (_) {}
+    }, 500);
+  </script>
+</body>
+</html>
