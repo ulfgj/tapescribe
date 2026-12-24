@@ -77,6 +77,11 @@
       align-items: stretch;
       margin-bottom: 14px;
     }
+    .deck.left-hand .deck-main {
+      grid-template-columns: 1fr minmax(270px, 1.08fr);
+    }
+    .deck.left-hand .controls-panel { order: 1; }
+    .deck.left-hand .cassette-well { order: 2; }
     .cassette-well, .controls-panel {
       background: #201c19;
       border: 2px solid #49423a;
@@ -87,11 +92,23 @@
       flex-direction: column;
       justify-content: center;
     }
+    .cassette-well {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .cassette-well:focus-visible {
+      outline: 2px solid #ffb347;
+      outline-offset: 2px;
+    }
     .cassette-svg {
       width: 100%;
       height: auto;
       display: block;
       filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
+      transition: transform 0.1s ease;
+    }
+    .cassette-well:active .cassette-svg {
+      transform: scale(0.985);
     }
     .reel {
       transform-origin: 0 0;
@@ -260,7 +277,8 @@
       color: #ffb347;
     }
     @media (max-width: 640px) and (orientation: portrait) {
-      .deck-main { grid-template-columns: 1fr; }
+      .deck-main, .deck.left-hand .deck-main { grid-template-columns: 1fr; }
+      .deck.left-hand .controls-panel, .deck.left-hand .cassette-well { order: unset; }
       .brand-sub { display: none; }
     }
     @media (max-height: 500px) and (orientation: landscape) {
@@ -271,6 +289,7 @@
       .brand-sub { font-size: 10px; }
       .counter { padding: 3px 8px; font-size: 16px; }
       .deck-main { gap: 10px; margin-bottom: 8px; grid-template-columns: minmax(220px, 1.05fr) 1fr; }
+      .deck.left-hand .deck-main { grid-template-columns: 1fr minmax(220px, 1.05fr); }
       .cassette-well, .controls-panel { padding: 8px; border-radius: 10px; }
       .keys { gap: 8px; margin-bottom: 8px; }
       .key { min-height: 62px; gap: 3px; font-size: 11px; box-shadow: 0 5px 0 #7b7265, 0 8px 12px rgba(0, 0, 0, 0.45); }
@@ -304,8 +323,16 @@
     </div>
 
     <div class="deck-main">
-      <div class="cassette-well">
-        <svg class="cassette-svg" viewBox="0 0 400 250" role="img" aria-label="TapeScribe-90 cassette">
+      <div
+        class="cassette-well"
+        id="cassetteWell"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        aria-label="Swap left and right hand layout"
+        title="Click cassette to swap left/right hand layout"
+      >
+        <svg class="cassette-svg" viewBox="0 0 400 250" aria-hidden="true">
           <defs>
             <linearGradient id="shellGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#2e2d2b"/>
@@ -761,6 +788,26 @@
     zoomInBtn.addEventListener("click", () => applyZoom(deckScale + 0.1));
     zoomResetBtn.addEventListener("click", () => applyZoom(1));
     applyZoom(deckScale);
+
+    const cassetteWell = document.getElementById("cassetteWell");
+    const HAND_KEY = "tapescribe.leftHand";
+    let leftHand = localStorage.getItem(HAND_KEY) === "1";
+
+    function applyHandedness(isLeft) {
+      leftHand = Boolean(isLeft);
+      deck.classList.toggle("left-hand", leftHand);
+      cassetteWell.setAttribute("aria-pressed", String(leftHand));
+      try { localStorage.setItem(HAND_KEY, leftHand ? "1" : "0"); } catch (_) {}
+    }
+
+    cassetteWell.addEventListener("click", () => applyHandedness(!leftHand));
+    cassetteWell.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        applyHandedness(!leftHand);
+      }
+    });
+    applyHandedness(leftHand);
 
     setInterval(async () => {
       try {
