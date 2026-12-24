@@ -1,0 +1,29 @@
+# TapeScribe
+
+A retro cassette-deck web interface for VLC's built-in Lua HTTP server, built for transcribing music from a phone or tablet while keeping your computer free for notation software (like MuseScore).
+
+**Current version:** `v0.1.0`
+
+## Features
+
+- Big, touch-friendly cassette deck controls: **REW 5s**, **PLAY/PAUSE**, **FF 5s**, **STOP**, and **MARK / CUE**
+- Playback speed toggles: **0.75x** and **1.0x**
+- Animated reels, tape counter, and progress bar
+- Manual deck zoom (`−` / `%` reset / `+`, saved in `localStorage`) and compact landscape layout for phones
+- Single self-contained HTML file with no external dependencies
+
+## Quick Start
+
+1. Enable VLC's HTTP interface:
+   - Open VLC Preferences → **Show All** → **Interface → Main interfaces** and check **Web**.
+   - Under **Interface → Main interfaces → Lua → Lua HTTP**, set a **Password**.
+2. Copy `tapescribe.html` into VLC's `lua/http/` directory:
+   - **macOS:** `/Applications/VLC.app/Contents/MacOS/share/lua/http/`
+   - **Windows:** `C:\Program Files\VideoLAN\VLC\lua\http\`
+   - **Linux:** `/usr/share/vlc/lua/http/`
+3. Restart VLC and open `http://<your-computer-ip>:8080/tapescribe.html` on your phone, tablet, or browser.
+4. Log in with an empty username and the password you set in step 1.
+
+## License
+
+TBD
