@@ -84,15 +84,47 @@
     .playing .reel { animation: spin 2.2s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .meter {
-      height: 10px;
+      position: relative;
+      padding: 12px 0;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .meter-track {
+      position: relative;
+      height: 12px;
       background: #292420;
       border-radius: 999px;
-      overflow: hidden;
     }
     .meter-fill {
+      position: relative;
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #e07a2f, #ffb347);
+      border-radius: 999px;
+    }
+    .meter-thumb {
+      position: absolute;
+      right: -9px;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffb347;
+      border: 2px solid #141210;
+      box-shadow: 0 0 0 2px rgba(255, 179, 71, 0.35), 0 2px 6px rgba(0, 0, 0, 0.6);
+      transform: translateY(-50%);
+      transition: transform 0.1s ease;
+    }
+    .meter.scrubbing .meter-thumb {
+      transform: translateY(-50%) scale(1.25);
+    }
+    .meter.disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+    .meter:focus-visible .meter-track {
+      outline: 2px solid #ffb347;
+      outline-offset: 4px;
     }
     .keys {
       display: grid;
@@ -191,6 +223,8 @@
       .title { font-size: 13px; margin-bottom: 6px; }
       .reels { margin-bottom: 6px; }
       .reel { width: 46px; height: 46px; border-width: 4px; }
+      .meter { padding: 8px 0; }
+      .meter-track { height: 10px; }
       .keys { gap: 8px; margin-bottom: 8px; }
       .key { min-height: 68px; gap: 4px; font-size: 12px; box-shadow: 0 5px 0 #7b7265, 0 8px 12px rgba(0, 0, 0, 0.45); }
       .key .glyph { font-size: 20px; }
@@ -222,7 +256,21 @@
         <div class="reel"></div>
         <div class="reel"></div>
       </div>
-      <div class="meter"><div class="meter-fill" id="meter"></div></div>
+      <div
+        class="meter disabled"
+        id="meterWrap"
+        role="slider"
+        tabindex="0"
+        aria-label="Seek position"
+        aria-valuemin="0"
+        aria-valuemax="0"
+        aria-valuenow="0"
+        aria-valuetext="00:00"
+      >
+        <div class="meter-track" id="meterTrack">
+          <div class="meter-fill" id="meter"><span class="meter-thumb"></span></div>
+        </div>
+      </div>
     </div>
 
     <div class="keys">
@@ -244,6 +292,8 @@
     const deck = document.getElementById("deck");
     const counter = document.getElementById("counter");
     const titleEl = document.getElementById("title");
+    const meterWrap = document.getElementById("meterWrap");
+    const meterTrack = document.getElementById("meterTrack");
     const meterEl = document.getElementById("meter");
     const playBtn = document.getElementById("playBtn");
     const cueBtn = document.getElementById("cueBtn");
@@ -251,13 +301,31 @@
     const fullBtn = document.getElementById("fullBtn");
 
     let currentSec = 0;
+    let totalSec = 0;
     let markSec = null;
+    let isScrubbing = false;
+    let scrubPct = 0;
 
     function fmt(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
       const m = String(Math.floor(s / 60)).padStart(2, "0");
       const r = String(s % 60).padStart(2, "0");
       return `${m}:${r}`;
+    }
+
+    function updateMeterUI(pct, sec) {
+      const clamped = Math.min(100, Math.max(0, pct));
+      meterEl.style.width = `${clamped}%`;
+      counter.textContent = fmt(sec);
+      meterWrap.setAttribute("aria-valuemax", String(Math.floor(totalSec)));
+      meterWrap.setAttribute("aria-valuenow", String(Math.floor(sec)));
+      meterWrap.setAttribute("aria-valuetext", `${fmt(sec)} of ${fmt(totalSec)}`);
+    }
+
+    function pctFromEvent(e) {
+      const rect = meterTrack.getBoundingClientRect();
+      if (rect.width <= 0) return 0;
+      return Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     }
 
     async function send(query) {
@@ -267,18 +335,71 @@
 
     function render(data) {
       currentSec = Number(data.time || 0);
-      const len = Number(data.length || 0);
+      totalSec = Number(data.length || 0);
       const playing = data.state === "playing";
       deck.classList.toggle("playing", playing);
       playBtn.classList.toggle("latched", playing);
-      counter.textContent = fmt(currentSec);
-      meterEl.style.width = len > 0 ? `${Math.min(100, (currentSec / len) * 100)}%` : "0%";
+      meterWrap.classList.toggle("disabled", totalSec <= 0);
+      if (!isScrubbing) {
+        const pct = totalSec > 0 ? (currentSec / totalSec) * 100 : 0;
+        updateMeterUI(pct, currentSec);
+      }
       const meta = data.information && data.information.category && data.information.category.meta;
       titleEl.textContent = (meta && (meta.title || meta.filename)) || "Ready";
       const rate = Number(data.rate || 1);
       halfBtn.classList.toggle("active", Math.abs(rate - 0.75) < 0.05);
       fullBtn.classList.toggle("active", Math.abs(rate - 1) < 0.05);
     }
+
+    meterWrap.addEventListener("pointerdown", (e) => {
+      if (totalSec <= 0) return;
+      isScrubbing = true;
+      meterWrap.classList.add("scrubbing");
+      meterWrap.setPointerCapture(e.pointerId);
+      scrubPct = pctFromEvent(e);
+      updateMeterUI(scrubPct * 100, scrubPct * totalSec);
+    });
+
+    meterWrap.addEventListener("pointermove", (e) => {
+      if (!isScrubbing) return;
+      scrubPct = pctFromEvent(e);
+      updateMeterUI(scrubPct * 100, scrubPct * totalSec);
+    });
+
+    function finishScrub(e, commit) {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      meterWrap.classList.remove("scrubbing");
+      if (meterWrap.hasPointerCapture(e.pointerId)) {
+        meterWrap.releasePointerCapture(e.pointerId);
+      }
+      if (commit && totalSec > 0) {
+        const targetSec = Math.floor(scrubPct * totalSec);
+        currentSec = targetSec;
+        send(`seek&val=${targetSec}`);
+      } else {
+        const pct = totalSec > 0 ? (currentSec / totalSec) * 100 : 0;
+        updateMeterUI(pct, currentSec);
+      }
+    }
+
+    meterWrap.addEventListener("pointerup", (e) => finishScrub(e, true));
+    meterWrap.addEventListener("pointercancel", (e) => finishScrub(e, false));
+
+    meterWrap.addEventListener("keydown", (e) => {
+      if (totalSec <= 0) return;
+      let target = null;
+      if (e.key === "ArrowLeft") target = Math.max(0, currentSec - 5);
+      else if (e.key === "ArrowRight") target = Math.min(totalSec, currentSec + 5);
+      else if (e.key === "Home") target = 0;
+      else if (e.key === "End") target = totalSec;
+      if (target !== null) {
+        e.preventDefault();
+        currentSec = target;
+        updateMeterUI((target / totalSec) * 100, target);
+        send(`seek&val=${Math.floor(target)}`);
+      }
+    });
 
     document.querySelectorAll("[data-cmd]").forEach((btn) => {
       btn.addEventListener("click", () => send(btn.dataset.cmd));
