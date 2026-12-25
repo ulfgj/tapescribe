@@ -59,6 +59,32 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .conn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border: 1px solid #49423a;
+      border-radius: 999px;
+      background: #1a1714;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #b7aa97;
+      flex: 0 0 auto;
+    }
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7b7265;
+    }
+    .conn-badge.ok { border-color: #3a5c3f; color: #b8e3bd; }
+    .conn-badge.ok .conn-dot { background: #59c965; }
+    .conn-badge.auth { border-color: #9e6b22; color: #ffd085; }
+    .conn-badge.auth .conn-dot { background: #ffb347; }
+    .conn-badge.offline { border-color: #7c3128; color: #ffb3aa; }
+    .conn-badge.offline .conn-dot { background: #e05244; }
     .counter {
       background: #0d0c0b;
       border: 2px solid #595046;
@@ -311,6 +337,10 @@
       <div class="brand">
         <span class="brand-name">TAPESCRIBE</span>
         <span class="brand-sub">Stereo Cassette Deck</span>
+        <span class="conn-badge" id="connBadge" role="status" aria-live="polite" title="Connecting to VLC...">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="connLabel">...</span>
+        </span>
       </div>
       <div class="top-right">
         <div class="zoom-controls" aria-label="Deck zoom">
@@ -524,6 +554,8 @@
     const spoolRight = document.getElementById("spoolRight");
     const playBtn = document.getElementById("playBtn");
     const cueBtn = document.getElementById("cueBtn");
+    const connBadge = document.getElementById("connBadge");
+    const connLabel = document.getElementById("connLabel");
     const speedBtns = document.querySelectorAll("[data-rate]");
 
     const SEEK_STEP_SEC = 3;
@@ -579,9 +611,38 @@
       return Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
     }
 
+    function setConnState(state) {
+      connBadge.className = `conn-badge ${state}`;
+      if (state === "ok") {
+        connLabel.textContent = "LIVE";
+        connBadge.title = "Connected to VLC";
+      } else if (state === "auth") {
+        connLabel.textContent = "401 AUTH";
+        connBadge.title = "VLC HTTP authentication required";
+      } else {
+        connLabel.textContent = "OFFLINE";
+        connBadge.title = "Cannot reach VLC HTTP server";
+      }
+    }
+
+    async function handleStatusResponse(res) {
+      if (res.ok) {
+        setConnState("ok");
+        render(await res.json());
+      } else if (res.status === 401 || res.status === 403) {
+        setConnState("auth");
+      } else {
+        setConnState("offline");
+      }
+    }
+
     async function send(query) {
-      const res = await fetch(`requests/status.json?command=${query}`, { cache: "no-store" });
-      if (res.ok) render(await res.json());
+      try {
+        const res = await fetch(`requests/status.json?command=${query}`, { cache: "no-store" });
+        await handleStatusResponse(res);
+      } catch (_) {
+        setConnState("offline");
+      }
     }
 
     function render(data) {
@@ -812,8 +873,10 @@
     setInterval(async () => {
       try {
         const res = await fetch("requests/status.json", { cache: "no-store" });
-        if (res.ok) render(await res.json());
-      } catch (_) {}
+        await handleStatusResponse(res);
+      } catch (_) {
+        setConnState("offline");
+      }
     }, 500);
   </script>
 </body>
