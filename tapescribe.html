@@ -625,10 +625,18 @@
       }
     }
 
-    async function handleStatusResponse(res) {
+    const POLL_INTERVAL_MS = 500;
+    let reqSeq = 0;
+    let pollTimer = null;
+    let pollInFlight = false;
+
+    async function handleStatusResponse(res, seq) {
+      if (seq !== reqSeq) return;
       if (res.ok) {
+        const data = await res.json();
+        if (seq !== reqSeq) return;
         setConnState("ok");
-        render(await res.json());
+        render(data);
       } else if (res.status === 401 || res.status === 403) {
         setConnState("auth");
       } else {
@@ -637,11 +645,40 @@
     }
 
     async function send(query) {
+      const seq = ++reqSeq;
       try {
         const res = await fetch(`requests/status.json?command=${query}`, { cache: "no-store" });
-        await handleStatusResponse(res);
+        await handleStatusResponse(res, seq);
       } catch (_) {
-        setConnState("offline");
+        if (seq === reqSeq) setConnState("offline");
+      }
+    }
+
+    function schedulePoll(delay = POLL_INTERVAL_MS) {
+      if (pollTimer !== null) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+      if (document.hidden) return;
+      pollTimer = setTimeout(pollOnce, delay);
+    }
+
+    async function pollOnce() {
+      pollTimer = null;
+      if (document.hidden || pollInFlight) {
+        schedulePoll();
+        return;
+      }
+      pollInFlight = true;
+      const seq = ++reqSeq;
+      try {
+        const res = await fetch("requests/status.json", { cache: "no-store" });
+        await handleStatusResponse(res, seq);
+      } catch (_) {
+        if (seq === reqSeq) setConnState("offline");
+      } finally {
+        pollInFlight = false;
+        schedulePoll();
       }
     }
 
@@ -727,7 +764,7 @@
       currentSec = shuttleSec;
       const pct = totalSec > 0 ? (shuttleSec / totalSec) * 100 : 0;
       updateMeterUI(pct, shuttleSec);
-      send(`seek&val=${Math.floor(shuttleSec)}`).catch(() => {});
+      send(`seek&val=${Math.floor(shuttleSec)}`);
     }
 
     function stopShuttle() {
@@ -791,7 +828,15 @@
     bindShuttleButton(ffBtn, 1);
     window.addEventListener("blur", stopShuttle);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopShuttle();
+      if (document.hidden) {
+        stopShuttle();
+        if (pollTimer !== null) {
+          clearTimeout(pollTimer);
+          pollTimer = null;
+        }
+      } else {
+        pollOnce();
+      }
     });
 
     document.querySelectorAll("[data-cmd]").forEach((btn) => {
@@ -816,9 +861,11 @@
 
     cueBtn.addEventListener("click", async () => {
       if (markSec === null) return;
+      const seq = ++reqSeq;
       try {
         const res = await fetch(`requests/tapescribe.json?seek_ms=${Math.round(markSec * 1000)}`, { cache: "no-store" });
         if (res.ok) {
+          if (seq !== reqSeq) return;
           currentSec = markSec;
           const pct = totalSec > 0 ? (markSec / totalSec) * 100 : 0;
           updateMeterUI(pct, markSec);
@@ -870,14 +917,7 @@
     });
     applyHandedness(leftHand);
 
-    setInterval(async () => {
-      try {
-        const res = await fetch("requests/status.json", { cache: "no-store" });
-        await handleStatusResponse(res);
-      } catch (_) {
-        setConnState("offline");
-      }
-    }, 500);
+    pollOnce();
   </script>
 </body>
 </html>
