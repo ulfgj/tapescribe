@@ -2,7 +2,7 @@
 
 A retro cassette-deck web interface for VLC's built-in Lua HTTP server, built for transcribing music from a phone or tablet while keeping your computer free for notation software (like MuseScore).
 
-**Current version:** `v0.1.0`
+**Current version:** `v0.2.0`
 
 ## Features
 
