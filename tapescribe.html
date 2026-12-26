@@ -96,6 +96,16 @@
       letter-spacing: 0.14em;
       font-variant-numeric: tabular-nums;
       color: #ffb347;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .utility-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
     }
     .deck-main {
       display: grid;
@@ -278,7 +288,8 @@
     .top-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 14px;
     }
     .zoom-controls {
       display: inline-flex;
@@ -322,6 +333,7 @@
       .brand-name { font-size: 14px; }
       .brand-sub { font-size: 10px; }
       .counter { padding: 3px 8px; font-size: 16px; }
+      .top-right { gap: 10px; }
       .deck-main { gap: 10px; margin-bottom: 8px; grid-template-columns: minmax(220px, 1.05fr) 1fr; }
       .deck.left-hand .deck-main { grid-template-columns: 1fr minmax(220px, 1.05fr); }
       .cassette-well, .controls-panel { padding: 8px; border-radius: 10px; }
@@ -344,13 +356,18 @@
     <div class="top-bar">
       <div class="brand">
         <span class="brand-name">TAPESCRIBE</span>
-        <span class="brand-sub">Stereo Cassette Deck</span>
         <span class="conn-badge" id="connBadge" role="status" aria-live="polite" title="Connecting to VLC...">
           <span class="conn-dot" aria-hidden="true"></span>
           <span id="connLabel">...</span>
         </span>
       </div>
       <div class="top-right">
+        <div class="zoom-controls" aria-label="Skip step control">
+          <span class="mini-label">STEP</span>
+          <button class="zoom-btn" id="stepDownBtn" aria-label="Decrease skip step">&minus;</button>
+          <button class="zoom-btn" id="stepResetBtn" aria-label="Reset skip step to 3s">3s</button>
+          <button class="zoom-btn" id="stepUpBtn" aria-label="Increase skip step">+</button>
+        </div>
         <div class="zoom-controls" aria-label="Volume control">
           <span class="mini-label">VOL</span>
           <button class="zoom-btn" id="volDownBtn" aria-label="Decrease volume by 5%">&minus;</button>
@@ -363,7 +380,7 @@
           <button class="zoom-btn" id="zoomResetBtn" aria-label="Reset zoom">100%</button>
           <button class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
         </div>
-        <span class="counter" id="counter">00:00</span>
+        <button class="counter" id="counter" aria-label="Toggle time display" title="Click to toggle elapsed / total / remaining">00:00</button>
       </div>
     </div>
 
@@ -578,7 +595,15 @@
     const VOL_STEP_PCT = 5;
     let currentVolPct = 100;
 
-    const SEEK_STEP_SEC = 3;
+    const DEFAULT_SEEK_STEP_SEC = 3;
+    const STEP_KEY = "tapescribe.seekStep";
+    const COUNTER_MODE_KEY = "tapescribe.counterMode";
+    const COUNTER_MODES = ["elapsed", "both", "remaining"];
+    const stepDownBtn = document.getElementById("stepDownBtn");
+    const stepResetBtn = document.getElementById("stepResetBtn");
+    const stepUpBtn = document.getElementById("stepUpBtn");
+    let seekStepSec = Math.min(15, Math.max(1, Math.round(Number(localStorage.getItem(STEP_KEY)) || DEFAULT_SEEK_STEP_SEC)));
+    let counterMode = COUNTER_MODES.includes(localStorage.getItem(COUNTER_MODE_KEY)) ? localStorage.getItem(COUNTER_MODE_KEY) : "both";
     const HOLD_DELAY_MS = 280;
     const SHUTTLE_RATE = 8;
     const SHUTTLE_TICK_MS = 250;
@@ -613,13 +638,40 @@
       return `${m}:${r}.${d}`;
     }
 
+    function formatCounter(sec) {
+      if (counterMode === "both" && totalSec > 0) return `${fmt(sec)} / ${fmt(totalSec)}`;
+      if (counterMode === "remaining" && totalSec > 0) return `-${fmt(Math.max(0, totalSec - sec))}`;
+      return fmt(sec);
+    }
+
+    function applySeekStep(next) {
+      seekStepSec = Math.min(15, Math.max(1, Math.round(next)));
+      stepResetBtn.textContent = `${seekStepSec}s`;
+      rewBtn.innerHTML = `<span class="glyph">&#9664;&#9664;</span>REW ${seekStepSec}s`;
+      ffBtn.innerHTML = `<span class="glyph">&#9654;&#9654;</span>FF ${seekStepSec}s`;
+      rewBtn.title = `Tap: -${seekStepSec}s · Hold: 8x rewind`;
+      ffBtn.title = `Tap: +${seekStepSec}s · Hold: 8x forward`;
+      try { localStorage.setItem(STEP_KEY, String(seekStepSec)); } catch (_) {}
+    }
+
+    stepDownBtn.addEventListener("click", () => applySeekStep(seekStepSec - 1));
+    stepResetBtn.addEventListener("click", () => applySeekStep(DEFAULT_SEEK_STEP_SEC));
+    stepUpBtn.addEventListener("click", () => applySeekStep(seekStepSec + 1));
+    applySeekStep(seekStepSec);
+
+    counter.addEventListener("click", () => {
+      counterMode = COUNTER_MODES[(COUNTER_MODES.indexOf(counterMode) + 1) % COUNTER_MODES.length];
+      try { localStorage.setItem(COUNTER_MODE_KEY, counterMode); } catch (_) {}
+      counter.textContent = formatCounter(currentSec);
+    });
+
     function updateMeterUI(pct, sec) {
       const clamped = Math.min(100, Math.max(0, pct));
       const p = clamped / 100;
       meterEl.style.width = `${clamped}%`;
       spoolLeft.setAttribute("r", (74 - p * 32).toFixed(1));
       spoolRight.setAttribute("r", (42 + p * 32).toFixed(1));
-      counter.textContent = fmt(sec);
+      counter.textContent = formatCounter(sec);
       meterWrap.setAttribute("aria-valuemax", String(Math.floor(totalSec)));
       meterWrap.setAttribute("aria-valuenow", String(Math.floor(sec)));
       meterWrap.setAttribute("aria-valuetext", `${fmt(sec)} of ${fmt(totalSec)}`);
@@ -768,8 +820,8 @@
     meterWrap.addEventListener("keydown", (e) => {
       if (totalSec <= 0) return;
       let target = null;
-      if (e.key === "ArrowLeft") target = Math.max(0, currentSec - SEEK_STEP_SEC);
-      else if (e.key === "ArrowRight") target = Math.min(totalSec, currentSec + SEEK_STEP_SEC);
+      if (e.key === "ArrowLeft") target = Math.max(0, currentSec - seekStepSec);
+      else if (e.key === "ArrowRight") target = Math.min(totalSec, currentSec + seekStepSec);
       else if (e.key === "Home") target = 0;
       else if (e.key === "End") target = totalSec;
       if (target !== null) {
@@ -844,7 +896,7 @@
           suppressNextClick = false;
           return;
         }
-        send(dir < 0 ? `seek&val=-${SEEK_STEP_SEC}s` : `seek&val=%2B${SEEK_STEP_SEC}s`);
+        send(dir < 0 ? `seek&val=-${seekStepSec}s` : `seek&val=%2B${seekStepSec}s`);
       });
     }
 
